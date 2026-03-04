@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTTO Onboarding & Product Evaluation — Search Atlas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f8;
+      --surface: #ffffff;
+      --surface-2: #f8f9fc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+
+      --brand: #5b4fcf;
+      --brand-light: #ede9ff;
+
+      --blue: #3b82f6;
+      --blue-light: #dbeafe;
+      --purple: #8b5cf6;
+      --purple-light: #ede9fe;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --green: #10b981;
+      --green-light: #d1fae5;
+      --red: #ef4444;
+      --red-light: #fee2e2;
+      --cyan: #06b6d4;
+      --cyan-light: #cffafe;
+      --rose: #f43f5e;
+      --rose-light: #ffe4e6;
+      --orange: #f97316;
+      --orange-light: #ffedd5;
+
+      --sidebar-w: 240px;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+      --shadow-lg: 0 4px 24px rgba(0,0,0,.10);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── Sidebar ─────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      overflow-y: auto;
+      padding: 24px 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .sidebar-logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .sidebar-logo .logo-tag {
+      display: inline-block;
+      background: var(--brand);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .sidebar-logo h2 { font-size: 15px; font-weight: 700; color: var(--text); }
+    .sidebar-logo p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .nav-section { margin: 8px 0; }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      padding: 8px 20px 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-radius: 0;
+      transition: all .15s;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active { color: var(--brand); background: var(--brand-light); border-left-color: var(--brand); }
+    .nav-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── Main ────────────────────────────────────── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 32px 36px;
+      max-width: calc(100vw - var(--sidebar-w));
+    }
+
+    /* ── Header ──────────────────────────────────── */
+    .page-header {
+      margin-bottom: 32px;
+    }
+    .breadcrumb {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .breadcrumb span { color: var(--text-light); }
+    .page-header h1 { font-size: 26px; font-weight: 800; color: var(--text); }
+    .page-header p { color: var(--text-muted); margin-top: 6px; font-size: 14px; }
+    .header-meta {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* ── Section ─────────────────────────────────── */
+    .section { margin-bottom: 48px; scroll-margin-top: 24px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .section-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .section-header h2 { font-size: 18px; font-weight: 700; }
+    .section-header p { font-size: 13px; color: var(--text-muted); margin-top: 1px; }
+
+    /* ── Cards ───────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .card-sm { padding: 16px 20px; }
+
+    /* ── Stats Row ───────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .stat-card .stat-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .stat-card .stat-value { font-size: 28px; font-weight: 800; margin-top: 4px; }
+    .stat-card .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── Phase Timeline ──────────────────────────── */
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .phase-card {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .phase-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .phase-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .phase-header h3 { font-size: 13px; font-weight: 700; color: #fff; }
+    .phase-body { padding: 16px 20px; }
+    .phase-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .phase-step:last-child { border-bottom: none; }
+    .step-icon { margin-top: 2px; flex-shrink: 0; font-size: 13px; }
+
+    /* Phase colors */
+    .phase-1 .phase-header { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .phase-2 .phase-header { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+    .phase-3 .phase-header { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .phase-4 .phase-header { background: linear-gradient(135deg, #10b981, #059669); }
+
+    /* ── Checklist ───────────────────────────────── */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .checklist-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+    .checklist-card-header {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .checklist-card-header .ch-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+    .ch-badge { padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .progress-bar-wrap { height: 4px; background: var(--border); }
+    .progress-bar { height: 100%; border-radius: 4px; transition: width .3s; }
+    .checklist-body { padding: 12px 20px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--surface-2);
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input[type=checkbox] { margin-top: 2px; width: 15px; height: 15px; accent-color: var(--brand); cursor: pointer; flex-shrink: 0; }
+    .check-item label { font-size: 12.5px; color: var(--text-muted); cursor: pointer; flex: 1; }
+    .check-item.checked label { text-decoration: line-through; color: var(--text-light); }
+
+    /* ── Missing Pieces ──────────────────────────── */
+    .gap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .gap-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .gap-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .gap-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .gap-card p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    /* ── Charts ──────────────────────────────────── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .chart-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 24px; }
+    .chart-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .chart-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; }
+    .chart-wrap { position: relative; height: 280px; }
+
+    /* ── Competitor Table ────────────────────────── */
+    .comp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .comp-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--border);
+      background: var(--surface-2);
+    }
+    .comp-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+    .comp-table tr:last-child td { border-bottom: none; }
+    .comp-table tr:hover td { background: var(--surface-2); }
+    .comp-row-otto td { background: var(--brand-light) !important; font-weight: 600; }
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px; height: 24px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .score-hi { background: var(--green-light); color: #065f46; }
+    .score-mid { background: var(--amber-light); color: #92400e; }
+    .score-lo { background: var(--red-light); color: #991b1b; }
+    .tool-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .tool-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* ── DevTools Setup ──────────────────────────── */
+    .setup-steps { display: flex; flex-direction: column; gap: 16px; }
+    .setup-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 18px 20px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .setup-step h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .setup-step p { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    code, pre {
+      font-family: 'Fira Mono', 'Courier New', monospace;
+      font-size: 12px;
+    }
+    .code-block {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      padding: 10px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.7;
+    }
+    .code-block .cmd { color: #89b4fa; }
+    .code-block .cmt { color: #6c7086; }
+    .code-block .str { color: #a6e3a1; }
+    .code-block .kw { color: #cba6f7; }
+
+    .prompt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .prompt-chip {
+      background: var(--brand-light);
+      color: var(--brand);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-style: italic;
+      border-left: 3px solid var(--brand);
+    }
+
+    /* ── Notes ───────────────────────────────────── */
+    .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .note-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+    .note-card-header { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+    .note-card-header h4 { font-size: 13px; font-weight: 600; }
+    .note-textarea {
+      width: 100%;
+      min-height: 120px;
+      border: none;
+      padding: 14px 18px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      resize: vertical;
+      outline: none;
+      line-height: 1.6;
+    }
+    .note-textarea::placeholder { color: var(--text-light); }
+
+    /* ── Utility ─────────────────────────────────── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .mt-4 { margin-top: 16px; }
+    .mt-6 { margin-top: 24px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @media (max-width: 1100px) {
+      .phases-grid { grid-template-columns: 1fr 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .gap-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ────────────────────────────────── -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-tag">Search Atlas</div>
+    <h2>OTTO Onboarding</h2>
+    <p>Product Evaluation Guide</p>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <a class="nav-item active" href="#overview" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#5b4fcf"></span> Dashboard
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Installation</div>
+    <a class="nav-item" href="#phases" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#3b82f6"></span> Phase Plan
+    </a>
+    <a class="nav-item" href="#checklist" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#8b5cf6"></span> Evaluation Checklist
+    </a>
+    <a class="nav-item" href="#gaps" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#ef4444"></span> Missing Pieces
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Analysis</div>
+    <a class="nav-item" href="#competitive" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#f59e0b"></span> Competitive Analysis
+    </a>
+    <a class="nav-item" href="#features" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#10b981"></span> Feature Coverage
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Tools</div>
+    <a class="nav-item" href="#devtools" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#06b6d4"></span> DevTools + Claude
+    </a>
+    <a class="nav-item" href="#notes" onclick="setActive(this)">
+      <span class="nav-dot" style="background:#f97316"></span> My Notes
+    </a>
+  </div>
+</nav>
+
+<!-- ── Main ───────────────────────────────────── -->
+<main class="main">
+
+  <!-- Header -->
+  <div class="page-header" id="overview">
+    <div class="breadcrumb">
+      Engineering <span>›</span> Product - OTTO <span>›</span> Discovery Items
+    </div>
+    <h1>OTTO Onboarding & Product Evaluation</h1>
+    <p>Complete guide to installing OTTO, evaluating the platform, identifying gaps, and suggesting improvements.</p>
+    <div class="header-meta">
+      <span class="meta-badge tag" style="background:var(--amber-light);color:#92400e;">⚡ In Progress</span>
+      <span class="meta-badge tag" style="background:var(--blue-light);color:#1e40af;">👤 Gautham Ganesh</span>
+      <span class="meta-badge tag" style="background:var(--purple-light);color:#5b21b6;">👤 Paul Lovell</span>
+      <span class="meta-badge tag" style="background:var(--green-light);color:#065f46;">📋 First Week Task</span>
+      <span class="meta-badge tag" style="background:var(--border);color:var(--text-muted);">🗓 Due: Week 1</span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Installation Phases</div>
+      <div class="stat-value" style="color:var(--brand)">4</div>
+      <div class="stat-sub">Account → Domain → Install → Explore</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Checklist Items</div>
+      <div class="stat-value" style="color:var(--blue)" id="total-checks">24</div>
+      <div class="stat-sub"><span id="completed-checks">0</span> completed so far</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Competitors Tracked</div>
+      <div class="stat-value" style="color:var(--amber)">4</div>
+      <div class="stat-sub">Surfer, Semrush, Ahrefs, SE Ranking</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Gap Areas Found</div>
+      <div class="stat-value" style="color:var(--red)">6</div>
+      <div class="stat-sub">Key product improvement areas</div>
+    </div>
+  </div>
+
+  <!-- ── Phase Plan ──────────────────────────── -->
+  <div class="section" id="phases">
+    <div class="section-header">
+      <div class="section-icon" style="background:var(--blue-light);color:var(--blue);">🗺</div>
+      <div>
+        <h2>Installation Plan</h2>
+        <p>4-phase approach to setting up OTTO from scratch</p>
+      </div>
+    </div>
+
+    <div class="phases-grid">
+      <div class="phase-card phase-1">
+        <div class="phase-header">
+          <div class="phase-num">1</div>
+          <h3>Account Setup</h3>
+        </div>
+        <div class="phase-body">
+          <div class="phase-step"><span class="step-icon">🔵</span> Go to searchatlas.com and create a fresh account using a personal email — not your work one. This simulates what a real new user experiences.</div>
+          <div class="phase-step"><span class="step-icon">🔵</span> Complete every step of the onboarding wizard — do not skip. Every screen is a data point for your product evaluation.</div>
+          <div class="phase-step"><span class="step-icon">🔵</span> Note the flow: how many steps, what information is asked, what feels confusing or unclear.</div>
+          <div class="phase-step"><span class="step-icon">🔵</span> Track your "time to value" — how long before you see something useful.</div>
+        </div>
+      </div>
+
+      <div class="phase-card phase-2">
+        <div class="phase-header">
+          <div class="phase-num">2</div>
+          <h3>Domain Preparation</h3>
+        </div>
+        <div class="phase-body">
+          <div class="phase-step"><span class="step-icon">🟣</span> Choose a domain you own — even a cheap test domain from Namecheap/GoDaddy works.</div>
+          <div class="phase-step"><span class="step-icon">🟣</span> Ensure you have DNS access or can add a &lt;script&gt; tag to the &lt;head&gt; of the site.</div>
+          <div class="phase-step"><span class="step-icon">🟣</span> Set up Google Search Console for that domain if not already done — OTTO requires GSC integration.</div>
+          <div class="phase-step"><span class="step-icon">🟣</span> Confirm the domain is live and indexable (not under a maintenance page).</div>
+        </div>
+      </div>
+
+      <div class="phase-card phase-3">
+        <div class="phase-header">
+          <div class="phase-num">3</div>
+          <h3>OTTO Installation</h3>
+        </div>
+        <div class="phase-body">
+          <div class="phase-step"><span class="step-icon">🟡</span> Inside the dashboard, navigate to the OTTO setup flow.</div>
+          <div class="phase-step"><span class="step-icon">🟡</span> Connect your Google Search Console account when prompted.</div>
+          <div class="phase-step"><span class="step-icon">🟡</span> Install the OTTO tracking script — either via a DNS TXT record or an HTML snippet in the &lt;head&gt;.</div>
+          <div class="phase-step"><span class="step-icon">🟡</span> Wait for verification — the platform will confirm detection. Note how long this takes.</div>
+          <div class="phase-step"><span class="step-icon">🟡</span> Check if there are CMS-specific guides (WordPress, Shopify, etc.) and evaluate their quality.</div>
+        </div>
+      </div>
+
+      <div class="phase-card phase-4">
+        <div class="phase-header">
+          <div class="phase-num">4</div>
+          <h3>Platform Exploration</h3>
+        </div>
+        <div class="phase-body">
+          <div class="phase-step"><span class="step-icon">🟢</span> Let OTTO crawl and audit your site — note how long it takes and if progress is communicated.</div>
+          <div class="phase-step"><span class="step-icon">🟢</span> Go through every recommendation category generated by OTTO.</div>
+          <div class="phase-step"><span class="step-icon">🟢</span> Try applying at least 2–3 recommendations end-to-end and note friction points.</div>
+          <div class="phase-step"><span class="step-icon">🟢</span> Check mobile experience — navigate the full dashboard on a phone.</div>
+          <div class="phase-step"><span class="step-icon">🟢</span> Use Chrome DevTools + Claude to inspect network calls and UI components.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Checklist ───────────────────────────── -->
+  <div class="section" id="checklist">
+    <div class="section-header">
+      <div class="section-icon" style="background:var(--purple-light);color:var(--purple);">✅</div>
+      <div>
+        <h2>Product Evaluation Checklist</h2>
+        <p>Tick off items as you explore — progress is tracked automatically</p>
+      </div>
+    </div>
+
+    <div class="checklist-grid">
+
+      <!-- Onboarding UX -->
+      <div class="checklist-card">
+        <div class="checklist-card-header">
+          <div class="ch-title">
+            <span style="font-size:16px">🚀</span> Onboarding & First-Time UX
+          </div>
+          <span class="ch-badge tag" id="badge-onboarding" style="background:var(--blue-light);color:var(--blue);">0 / 5</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-onboarding" style="width:0%;background:var(--blue)"></div></div>
+        <div class="checklist-body">
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>How long is signup → first value? (Time to value)</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Is the onboarding wizard clear about what OTTO does?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Are empty states helpful or dead ends?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Is there a clear "what to do next" at each step?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Is there an in-app help system or tooltips?</label></div>
+        </div>
+      </div>
+
+      <!-- Core Features -->
+      <div class="checklist-card">
+        <div class="checklist-card-header">
+          <div class="ch-title">
+            <span style="font-size:16px">⚙️</span> Core Feature Coverage
+          </div>
+          <span class="ch-badge tag" id="badge-features" style="background:var(--purple-light);color:var(--purple);">0 / 5</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-features" style="width:0%;background:var(--purple)"></div></div>
+        <div class="checklist-body">
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>What SEO categories does OTTO cover? (Technical, On-page, Schema…)</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Are recommendations actionable and specific, or vague?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Does it explain *why* each recommendation matters?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Can you prioritize or filter by impact / effort?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Is there a way to dismiss, snooze, or mark done?</label></div>
+        </div>
+      </div>
+
+      <!-- Data & Intelligence -->
+      <div class="checklist-card">
+        <div class="checklist-card-header">
+          <div class="ch-title">
+            <span style="font-size:16px">📊</span> Data & Intelligence
+          </div>
+          <span class="ch-badge tag" id="badge-data" style="background:var(--green-light);color:#065f46;">0 / 4</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-data" style="width:0%;background:var(--green)"></div></div>
+        <div class="checklist-body">
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Where does OTTO pull its data? (GSC, crawler, third-party?)</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>How fresh is the data? Is there a last-crawled timestamp?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Does it benchmark your site against competitors?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Are there trend graphs showing progress over time?</label></div>
+        </div>
+      </div>
+
+      <!-- Automation -->
+      <div class="checklist-card">
+        <div class="checklist-card-header">
+          <div class="ch-title">
+            <span style="font-size:16px">🤖</span> Automation vs Manual
+          </div>
+          <span class="ch-badge tag" id="badge-auto" style="background:var(--amber-light);color:#92400e;">0 / 5</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-auto" style="width:0%;background:var(--amber)"></div></div>
+        <div class="checklist-body">
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>What does OTTO actually automate vs just recommend?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Is there a one-click apply for any fixes?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>CMS-specific install guides (WordPress, Shopify)?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Can automation be scheduled or triggered?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Is there an undo/rollback mechanism for auto-applied fixes?</label></div>
+        </div>
+      </div>
+
+      <!-- Reporting -->
+      <div class="checklist-card">
+        <div class="checklist-card-header">
+          <div class="ch-title">
+            <span style="font-size:16px">📈</span> Reporting & Sharing
+          </div>
+          <span class="ch-badge tag" id="badge-report" style="background:var(--cyan-light);color:#164e63;">0 / 3</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-report" style="width:0%;background:var(--cyan)"></div></div>
+        <div class="checklist-body">
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Can you export reports as PDF or CSV?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Is there a shareable link / client-facing view?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Are there scheduled email reports?</label></div>
+        </div>
+      </div>
+
+      <!-- Mobile & Performance -->
+      <div class="checklist-card">
+        <div class="checklist-card-header">
+          <div class="ch-title">
+            <span style="font-size:16px">📱</span> Mobile & Performance
+          </div>
+          <span class="ch-badge tag" id="badge-mobile" style="background:var(--rose-light);color:#9f1239;">0 / 2</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-mobile" style="width:0%;background:var(--rose)"></div></div>
+        <div class="checklist-body">
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Is the dashboard fully functional on mobile?</label></div>
+          <div class="check-item" onclick="toggle(this)"><input type="checkbox"><label>Are page load times acceptable? (Check with DevTools)</label></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Gap Areas ───────────────────────────── -->
+  <div class="section" id="gaps">
+    <div class="section-header">
+      <div class="section-icon" style="background:var(--red-light);color:var(--red);">🔍</div>
+      <div>
+        <h2>Missing Pieces to Look For</h2>
+        <p>Common product gaps to identify during your exploration</p>
+      </div>
+    </div>
+
+    <div class="gap-grid">
+      <div class="gap-card">
+        <div class="gap-tag" style="background:var(--red-light);color:var(--red);">⚠ UX Dead Ends</div>
+        <h4>Recommendations Without a Path</h4>
+        <p>Recommendations that tell you *what* to fix but not *how* — leaving users to Google it themselves. Flag every one of these.</p>
+      </div>
+      <div class="gap-card">
+        <div class="gap-tag" style="background:var(--amber-light);color:#92400e;">⚡ Context Switching</div>
+        <h4>Features That Push You Off-Platform</h4>
+        <p>Any action that requires you to leave the platform to complete. This breaks the workflow and is a major retention risk.</p>
+      </div>
+      <div class="gap-card">
+        <div class="gap-tag" style="background:var(--purple-light);color:#5b21b6;">🧩 Unexplained Data</div>
+        <h4>Data Shown Without Context</h4>
+        <p>Metrics, scores, or charts that display numbers without explaining what they mean or what a good/bad score looks like.</p>
+      </div>
+      <div class="gap-card">
+        <div class="gap-tag" style="background:var(--blue-light);color:#1e40af;">🔄 No Feedback Loop</div>
+        <h4>No Visible Progress Over Time</h4>
+        <p>Users need to see that OTTO's recommendations are moving the needle. If there's no before/after or score trend, users won't feel value.</p>
+      </div>
+      <div class="gap-card">
+        <div class="gap-tag" style="background:var(--green-light);color:#065f46;">📲 Mobile Gaps</div>
+        <h4>Desktop-Only Experience</h4>
+        <p>Check if any critical workflows are broken or hidden on mobile. Many users check dashboards on the go.</p>
+      </div>
+      <div class="gap-card">
+        <div class="gap-tag" style="background:var(--rose-light);color:#9f1239;">🖱 Click Fatigue</div>
+        <h4>Too Many Clicks for Simple Actions</h4>
+        <p>Count how many clicks it takes to perform common actions. Anything over 3–4 clicks for a recurring task is a friction point.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Competitive Analysis ────────────────── -->
+  <div class="section" id="competitive">
+    <div class="section-header">
+      <div class="section-icon" style="background:var(--amber-light);color:var(--amber);">⚔️</div>
+      <div>
+        <h2>Competitive Analysis</h2>
+        <p>OTTO benchmarked against top SEO tools — scores are estimated baselines for reference</p>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Capability Radar — OTTO vs Competitors</div>
+        <div class="chart-sub">Estimated scores across 6 key dimensions (update as you learn more)</div>
+        <div class="chart-wrap">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Automation Score Comparison</div>
+        <div class="chart-sub">How much each tool automates vs just recommends</div>
+        <div class="chart-wrap">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Technical SEO</th>
+            <th>On-Page</th>
+            <th>Automation</th>
+            <th>Data Freshness</th>
+            <th>UX</th>
+            <th>Reporting</th>
+            <th>OTTO Advantage?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="comp-row-otto">
+            <td><span class="tool-badge"><span class="tool-dot" style="background:var(--brand)"></span> OTTO (Search Atlas)</span></td>
+            <td><span class="score-pill score-mid">75</span></td>
+            <td><span class="score-pill score-hi">80</span></td>
+            <td><span class="score-pill score-hi">85</span></td>
+            <td><span class="score-pill score-mid">70</span></td>
+            <td><span class="score-pill score-mid">78</span></td>
+            <td><span class="score-pill score-lo">65</span></td>
+            <td><span class="tag" style="background:var(--green-light);color:#065f46;">⭐ Automation-first</span></td>
+          </tr>
+          <tr>
+            <td><span class="tool-badge"><span class="tool-dot" style="background:#06b6d4"></span> Surfer SEO</span></td>
+            <td><span class="score-pill score-lo">60</span></td>
+            <td><span class="score-pill score-hi">90</span></td>
+            <td><span class="score-pill score-mid">55</span></td>
+            <td><span class="score-pill score-mid">75</span></td>
+            <td><span class="score-pill score-hi">85</span></td>
+            <td><span class="score-pill score-hi">80</span></td>
+            <td><span class="tag" style="background:var(--amber-light);color:#92400e;">Strong on-page</span></td>
+          </tr>
+          <tr>
+            <td><span class="tool-badge"><span class="tool-dot" style="background:#f97316"></span> Semrush</span></td>
+            <td><span class="score-pill score-hi">95</span></td>
+            <td><span class="score-pill score-hi">85</span></td>
+            <td><span class="score-pill score-mid">65</span></td>
+            <td><span class="score-pill score-hi">90</span></td>
+            <td><span class="score-pill score-mid">70</span></td>
+            <td><span class="score-pill score-hi">90</span></td>
+            <td><span class="tag" style="background:var(--red-light);color:var(--red);">Better tech audit</span></td>
+          </tr>
+          <tr>
+            <td><span class="tool-badge"><span class="tool-dot" style="background:#f43f5e"></span> Ahrefs</span></td>
+            <td><span class="score-pill score-hi">90</span></td>
+            <td><span class="score-pill score-hi">80</span></td>
+            <td><span class="score-pill score-lo">60</span></td>
+            <td><span class="score-pill score-hi">85</span></td>
+            <td><span class="score-pill score-mid">75</span></td>
+            <td><span class="score-pill score-hi">85</span></td>
+            <td><span class="tag" style="background:var(--red-light);color:var(--red);">Better backlinks</span></td>
+          </tr>
+          <tr>
+            <td><span class="tool-badge"><span class="tool-dot" style="background:#10b981"></span> SE Ranking</span></td>
+            <td><span class="score-pill score-hi">80</span></td>
+            <td><span class="score-pill score-mid">75</span></td>
+            <td><span class="score-pill score-mid">70</span></td>
+            <td><span class="score-pill score-mid">75</span></td>
+            <td><span class="score-pill score-hi">80</span></td>
+            <td><span class="score-pill score-mid">75</span></td>
+            <td><span class="tag" style="background:var(--amber-light);color:#92400e;">Balanced all-round</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:11px;color:var(--text-light);margin-top:12px;">* Scores are estimated baselines for orientation. Update them as you learn more about the platform through hands-on use.</p>
+    </div>
+  </div>
+
+  <!-- ── Feature Coverage Chart ─────────────── -->
+  <div class="section" id="features">
+    <div class="section-header">
+      <div class="section-icon" style="background:var(--green-light);color:var(--green);">📦</div>
+      <div>
+        <h2>Feature Coverage Breakdown</h2>
+        <p>Categories to evaluate and how much focus each deserves</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="chart-card">
+        <div class="chart-title">Evaluation Focus Distribution</div>
+        <div class="chart-sub">How to distribute your exploration time across areas</div>
+        <div class="chart-wrap">
+          <canvas id="doughnutChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Onboarding Friction Points (Estimated)</div>
+        <div class="chart-sub">Where users are most likely to drop off — validate during your walkthrough</div>
+        <div class="chart-wrap">
+          <canvas id="frictionChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DevTools Integration ────────────────── -->
+  <div class="section" id="devtools">
+    <div class="section-header">
+      <div class="section-icon" style="background:var(--cyan-light);color:var(--cyan);">🔧</div>
+      <div>
+        <h2>Chrome DevTools + Claude Integration</h2>
+        <p>Give Claude full browser visibility to analyze OTTO in real-time</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;background:linear-gradient(135deg,#1e1e2e,#2d2b55);border-color:#3d3a6b;">
+      <p style="color:#cdd6f4;font-size:13px;line-height:1.7;">
+        The <strong style="color:#cba6f7">Playwright MCP server</strong> connects Claude Code directly to a browser — giving it the ability to take screenshots, inspect the DOM, intercept network requests, and interact with UI. Once set up, you can ask Claude to audit any page of the OTTO platform in real-time.
+      </p>
+    </div>
+
+    <div class="setup-steps">
+      <div class="setup-step">
+        <div class="step-num">1</div>
+        <div>
+          <h4>Install Playwright with Chromium</h4>
+          <p>Run this in your terminal to install Playwright and download the Chromium browser it will control.</p>
+          <div class="code-block">
+            <span class="cmt"># Install Playwright globally</span><br>
+            <span class="cmd">npx playwright install chromium</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">2</div>
+        <div>
+          <h4>Add Playwright MCP to Claude Code</h4>
+          <p>Register the MCP server so Claude Code can use it in every session.</p>
+          <div class="code-block">
+            <span class="cmt"># Add the Playwright MCP server</span><br>
+            <span class="cmd">claude mcp add playwright npx @playwright/mcp@latest</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">3</div>
+        <div>
+          <h4>Verify the Integration</h4>
+          <p>Restart Claude Code and confirm the MCP is active.</p>
+          <div class="code-block">
+            <span class="cmt"># List active MCP servers</span><br>
+            <span class="cmd">claude mcp list</span><br><br>
+            <span class="cmt"># You should see: playwright → npx @playwright/mcp@latest</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">4</div>
+        <div>
+          <h4>Use These Prompts with Claude</h4>
+          <p>Once active, Claude can see and interact with the OTTO platform. Try these:</p>
+          <div class="prompt-grid">
+            <div class="prompt-chip">"Open the OTTO dashboard and show me what you see"</div>
+            <div class="prompt-chip">"Click through the onboarding and tell me what's missing"</div>
+            <div class="prompt-chip">"Inspect the network requests when OTTO loads recommendations"</div>
+            <div class="prompt-chip">"Run a Lighthouse audit on this page and summarize it"</div>
+            <div class="prompt-chip">"What API calls are made when I click Apply on a recommendation?"</div>
+            <div class="prompt-chip">"Check the DOM structure of the recommendations panel"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Notes ──────────────────────────────── -->
+  <div class="section" id="notes">
+    <div class="section-header">
+      <div class="section-icon" style="background:var(--orange-light);color:var(--orange);">📝</div>
+      <div>
+        <h2>My Notes & Findings</h2>
+        <p>Log your observations here as you go through the onboarding</p>
+      </div>
+    </div>
+
+    <div class="notes-grid">
+      <div class="note-card">
+        <div class="note-card-header" style="border-bottom-color:var(--blue);background:var(--blue-light);">
+          <span style="font-size:16px">🚀</span><h4 style="color:var(--blue)">Signup Flow Observations</h4>
+        </div>
+        <textarea class="note-textarea" placeholder="e.g. Signup took 3 steps. Step 2 asks for GSC access which confused me because I didn't have a domain added yet..."></textarea>
+      </div>
+
+      <div class="note-card">
+        <div class="note-card-header" style="border-bottom-color:var(--amber);background:var(--amber-light);">
+          <span style="font-size:16px">⚙️</span><h4 style="color:#92400e">OTTO Installation Notes</h4>
+        </div>
+        <textarea class="note-textarea" placeholder="e.g. Script installation via &lt;head&gt; was straightforward. DNS route took 24hrs to verify. No progress indicator shown during wait..."></textarea>
+      </div>
+
+      <div class="note-card">
+        <div class="note-card-header" style="border-bottom-color:var(--red);background:var(--red-light);">
+          <span style="font-size:16px">🔍</span><h4 style="color:var(--red)">Product Gaps Identified</h4>
+        </div>
+        <textarea class="note-textarea" placeholder="e.g. No way to filter recommendations by effort level. Automation only works for meta tags, not content suggestions. No rollback on applied changes..."></textarea>
+      </div>
+
+      <div class="note-card">
+        <div class="note-card-header" style="border-bottom-color:var(--green);background:var(--green-light);">
+          <span style="font-size:16px">💡</span><h4 style="color:#065f46">Ideas for Improvement</h4>
+        </div>
+        <textarea class="note-textarea" placeholder="e.g. Add a priority score to each recommendation. Show estimated SEO impact per fix. Add a 'Quick Wins' section for low-effort, high-impact items..."></textarea>
+      </div>
+
+      <div class="note-card">
+        <div class="note-card-header" style="border-bottom-color:var(--purple);background:var(--purple-light);">
+          <span style="font-size:16px">⚔️</span><h4 style="color:var(--purple)">Compared to Competitors</h4>
+        </div>
+        <textarea class="note-textarea" placeholder="e.g. Semrush's site audit gives a clearer severity breakdown. Surfer's content editor is more polished. OTTO's automation is more proactive than anything I've seen in Ahrefs..."></textarea>
+      </div>
+
+      <div class="note-card">
+        <div class="note-card-header" style="border-bottom-color:var(--cyan);background:var(--cyan-light);">
+          <span style="font-size:16px">🔧</span><h4 style="color:#164e63">DevTools Findings</h4>
+        </div>
+        <textarea class="note-textarea" placeholder="e.g. Dashboard makes 14 API calls on load. Recommendations endpoint takes 2.3s to respond. Found an unused JS bundle of 400kb. Accessibility score 62/100..."></textarea>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ── Nav active state ──────────────────────────
+  function setActive(el) {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ── Checklist toggle ──────────────────────────
+  const sections = {
+    onboarding: 5, features: 5, data: 4, auto: 5, report: 3, mobile: 2
+  };
+
+  function toggle(item) {
+    const cb = item.querySelector('input[type=checkbox]');
+    cb.checked = !cb.checked;
+    item.classList.toggle('checked', cb.checked);
+    updateProgress();
+  }
+
+  function updateProgress() {
+    let total = 0, done = 0;
+    Object.entries(sections).forEach(([key, max]) => {
+      const card = document.getElementById('progress-' + key).closest('.checklist-card');
+      const checked = card.querySelectorAll('input:checked').length;
+      const pct = (checked / max) * 100;
+      document.getElementById('progress-' + key).style.width = pct + '%';
+      document.getElementById('badge-' + key).textContent = checked + ' / ' + max;
+      total += max; done += checked;
+    });
+    document.getElementById('total-checks').textContent = total;
+    document.getElementById('completed-checks').textContent = done;
+  }
+
+  // ── Radar Chart ───────────────────────────────
+  new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: ['Technical SEO', 'On-Page', 'Automation', 'Data Freshness', 'UX / Ease', 'Reporting'],
+      datasets: [
+        {
+          label: 'OTTO', data: [75, 80, 85, 70, 78, 65],
+          backgroundColor: 'rgba(91,79,207,.18)', borderColor: '#5b4fcf',
+          pointBackgroundColor: '#5b4fcf', borderWidth: 2, pointRadius: 4
+        },
+        {
+          label: 'Surfer SEO', data: [60, 90, 55, 75, 85, 80],
+          backgroundColor: 'rgba(6,182,212,.1)', borderColor: '#06b6d4',
+          pointBackgroundColor: '#06b6d4', borderWidth: 1.5, pointRadius: 3
+        },
+        {
+          label: 'Semrush', data: [95, 85, 65, 90, 70, 90],
+          backgroundColor: 'rgba(249,115,22,.1)', borderColor: '#f97316',
+          pointBackgroundColor: '#f97316', borderWidth: 1.5, pointRadius: 3
+        },
+        {
+          label: 'Ahrefs', data: [90, 80, 60, 85, 75, 85],
+          backgroundColor: 'rgba(244,63,94,.1)', borderColor: '#f43f5e',
+          pointBackgroundColor: '#f43f5e', borderWidth: 1.5, pointRadius: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 0, max: 100,
+          ticks: { stepSize: 25, font: { size: 10 }, color: '#94a3b8' },
+          grid: { color: '#e2e8f0' },
+          pointLabels: { font: { size: 11, weight: '600' }, color: '#0f172a' }
+        }
+      },
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } } }
+    }
+  });
+
+  // ── Bar Chart ─────────────────────────────────
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: ['OTTO', 'SE Ranking', 'Semrush', 'Surfer SEO', 'Ahrefs'],
+      datasets: [{
+        label: 'Automation Score',
+        data: [85, 70, 65, 55, 60],
+        backgroundColor: ['#5b4fcf', '#10b981', '#f97316', '#06b6d4', '#f43f5e'],
+        borderRadius: 8, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      indexAxis: 'y',
+      scales: {
+        x: { min: 0, max: 100, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+        y: { grid: { display: false }, ticks: { color: '#0f172a', font: { size: 12, weight: '600' } } }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // ── Doughnut Chart ────────────────────────────
+  new Chart(document.getElementById('doughnutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Core Features', 'Onboarding UX', 'Data & Intelligence', 'Automation', 'Reporting', 'Mobile'],
+      datasets: [{
+        data: [25, 20, 18, 20, 10, 7],
+        backgroundColor: ['#5b4fcf', '#3b82f6', '#10b981', '#f59e0b', '#06b6d4', '#f43f5e'],
+        borderWidth: 0, hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '65%',
+      plugins: {
+        legend: { position: 'right', labels: { font: { size: 11 }, padding: 12, usePointStyle: true } }
+      }
+    }
+  });
+
+  // ── Friction Chart ────────────────────────────
+  new Chart(document.getElementById('frictionChart'), {
+    type: 'bar',
+    data: {
+      labels: ['GSC Connection', 'Script Install', 'First Crawl Wait', 'Reading Recommendations', 'Applying a Fix', 'Understanding Score'],
+      datasets: [{
+        label: 'Estimated Friction',
+        data: [72, 55, 80, 45, 60, 68],
+        backgroundColor: (ctx) => {
+          const v = ctx.raw;
+          return v >= 70 ? '#fee2e2' : v >= 55 ? '#fef3c7' : '#d1fae5';
+        },
+        borderColor: (ctx) => {
+          const v = ctx.raw;
+          return v >= 70 ? '#ef4444' : v >= 55 ? '#f59e0b' : '#10b981';
+        },
+        borderWidth: 2, borderRadius: 8, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { min: 0, max: 100, grid: { color: '#f1f5f9' }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+        x: { grid: { display: false }, ticks: { color: '#0f172a', font: { size: 10 }, maxRotation: 30 } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const v = ctx.raw;
+              const level = v >= 70 ? '🔴 High friction' : v >= 55 ? '🟡 Medium friction' : '🟢 Low friction';
+              return ` ${v}/100 — ${level}`;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // ── Smooth scroll ─────────────────────────────
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
